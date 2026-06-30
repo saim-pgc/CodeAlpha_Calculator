@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CalcPro – Calculator | CodeAlpha Task 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#07070f;--surf:#111120;--card:#17172a;--bdr:#252540;--pur:#8b5cf6;--pnk:#ec4899;--txt:#ededff;--mut:#6464a0;--num:#1e1e35;--op:#2d1b69;--eq:#5b21b6;--sp:#1a1a30}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem}
+h1{font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.3rem;letter-spacing:-1px}
+.sub{color:var(--mut);font-size:.85rem;margin-bottom:2rem}
+.calc{background:var(--surf);border:1px solid var(--bdr);border-radius:24px;padding:1.5rem;width:340px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+/* DISPLAY */
+.display{background:var(--card);border-radius:16px;padding:1.2rem 1.4rem;margin-bottom:1.2rem;border:1px solid var(--bdr);min-height:100px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:.3rem;overflow:hidden}
+.expr{color:var(--mut);font-size:.88rem;min-height:1.2rem;letter-spacing:.3px;word-break:break-all;text-align:right}
+.main{font-size:2.6rem;font-weight:700;letter-spacing:-1px;word-break:break-all;text-align:right;line-height:1.1;transition:font-size .15s}
+.main.sm{font-size:1.8rem}
+.main.xs{font-size:1.3rem}
+/* BUTTONS */
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+button{border:none;border-radius:12px;cursor:pointer;font-size:1.1rem;font-weight:700;height:64px;transition:transform .1s,filter .15s,box-shadow .15s;outline:none;position:relative;overflow:hidden}
+button:active{transform:scale(.94)}
+button::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.08);opacity:0;transition:opacity .12s}
+button:hover::after{opacity:1}
+.num{background:var(--num);color:var(--txt)}
+.op{background:var(--op);color:#c4b5fd;font-size:1.3rem}
+.op:hover{background:#3b2380}
+.eq{background:linear-gradient(135deg,var(--pur),var(--pnk));color:#fff;font-size:1.4rem;box-shadow:0 6px 24px rgba(139,92,246,.4)}
+.eq:hover{box-shadow:0 8px 30px rgba(139,92,246,.6)}
+.sp{background:var(--sp);color:#a78bfa;font-size:.95rem}
+.sp:hover{background:#252545}
+.zero{grid-column:span 2}
+/* HISTORY */
+.hist-wrap{width:340px;margin-top:1.2rem}
+.hist-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.hist-hdr span{color:var(--mut);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.hist-hdr button{background:transparent;border:1px solid var(--bdr);color:var(--mut);font-size:.75rem;padding:.25rem .7rem;border-radius:20px;cursor:pointer;transition:all .2s}
+.hist-hdr button:hover{border-color:var(--pnk);color:var(--pnk)}
+.hist{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:.6rem .8rem;max-height:140px;overflow-y:auto;display:flex;flex-direction:column-reverse;gap:.3rem}
+.hist::-webkit-scrollbar{width:4px}
+.hist::-webkit-scrollbar-track{background:transparent}
+.hist::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
+.hrow{display:flex;justify-content:space-between;font-size:.82rem;padding:.25rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.hrow:last-child{border:none}
+.hrow .exp{color:var(--mut)}
+.hrow .res{color:#a78bfa;font-weight:700}
+.no-hist{color:var(--mut);font-size:.82rem;text-align:center;padding:.8rem 0}
+/* KB HINT */
+.kbhint{color:var(--mut);font-size:.72rem;text-align:center;margin-top:.8rem;letter-spacing:.3px}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.78rem}
+footer b{color:var(--pur)}
+</style>
+</head>
+<body>
+
+<h1>&#x1F9EE; CalcPro</h1>
+<p class="sub">Clean &amp; beautiful calculator &mdash; CodeAlpha Task 2</p>
+
+<div class="calc">
+  <div class="display">
+    <div class="expr" id="expr"></div>
+    <div class="main" id="main">0</div>
+  </div>
+  <div class="btns">
+    <button class="sp" onclick="ac()">AC</button>
+    <button class="sp" onclick="toggleSign()">+/&#x2212;</button>
+    <button class="sp" onclick="percent()">&#x25;</button>
+    <button class="op" onclick="setOp('/')">&#xF7;</button>
+    <button class="num" onclick="inp('7')">7</button>
+    <button class="num" onclick="inp('8')">8</button>
+    <button class="num" onclick="inp('9')">9</button>
+    <button class="op" onclick="setOp('*')">&#xD7;</button>
+    <button class="num" onclick="inp('4')">4</button>
+    <button class="num" onclick="inp('5')">5</button>
+    <button class="num" onclick="inp('6')">6</button>
+    <button class="op" onclick="setOp('-')">&#x2212;</button>
+    <button class="num" onclick="inp('1')">1</button>
+    <button class="num" onclick="inp('2')">2</button>
+    <button class="num" onclick="inp('3')">3</button>
+    <button class="op" onclick="setOp('+')">+</button>
+    <button class="num zero" onclick="inp('0')">0</button>
+    <button class="num" onclick="dot()">.</button>
+    <button class="eq" onclick="calc()">=</button>
+  </div>
+</div>
+
+<div class="hist-wrap">
+  <div class="hist-hdr">
+    <span>History</span>
+    <button onclick="clearHist()">Clear</button>
+  </div>
+  <div class="hist" id="hist"><div class="no-hist" id="noHist">No calculations yet</div></div>
+</div>
+<p class="kbhint">&#x2328; Keyboard supported: numbers, operators, Enter, Backspace, Escape</p>
+
+<footer>Built for <b>CodeAlpha</b> Internship &mdash; Task 2: Calculator</footer>
+
+<script>
+let cur='0', prev='', op=null, fresh=true, history=[];
+
+function upd(){
+  const m=document.getElementById('main');
+  const txt=cur.length>12?cur.length>16?'xs':'sm':'';
+  m.className='main '+txt;
+  m.textContent=cur;
+}
+
+function updExpr(){
+  const e=document.getElementById('expr');
+  if(op&&prev) e.textContent=prev+' '+opSym(op);
+  else e.textContent='';
+}
+
+function opSym(o){return o==='*'?'\u00D7':o==='/'?'\u00F7':o}
+
+function inp(d){
+  if(fresh){cur='0';fresh=false}
+  if(cur==='0'&&d!=='.')cur=d;
+  else if(cur.length<15)cur+=d;
+  upd();
+}
+
+function dot(){
+  if(fresh){cur='0';fresh=false}
+  if(!cur.includes('.'))cur+='.';
+  upd();
+}
+
+function setOp(o){
+  if(op&&!fresh)calc(true);
+  prev=cur;op=o;fresh=true;
+  updExpr();
+}
+
+function calc(chain){
+  if(!op||!prev)return;
+  const a=parseFloat(prev),b=parseFloat(cur);
+  let res;
+  if(op==='/')res=b===0?'Error':a/b;
+  else if(op==='*')res=a*b;
+  else if(op==='+')res=a+b;
+  else if(op==='-')res=a-b;
+  const expr=prev+' '+opSym(op)+' '+cur;
+  const rs=res==='Error'?'Error':parseFloat(res.toFixed(10)).toString();
+  if(!chain)addHist(expr,rs);
+  document.getElementById('expr').textContent=expr+' =';
+  cur=rs;prev='';op=null;fresh=true;
+  upd();
+}
+
+function ac(){cur='0';prev='';op=null;fresh=true;upd();document.getElementById('expr').textContent=''}
+function toggleSign(){if(cur!=='0'&&cur!=='Error'){cur=cur.startsWith('-')?cur.slice(1):'-'+cur;upd()}}
+function percent(){if(cur!=='Error'){cur=String(parseFloat(cur)/100);upd()}}
+
+function addHist(expr,res){
+  history.unshift({expr,res});
+  if(history.length>20)history.pop();
+  renderHist();
+}
+function clearHist(){history=[];renderHist()}
+function renderHist(){
+  const h=document.getElementById('hist');
+  const n=document.getElementById('noHist');
+  if(history.length===0){
+    h.innerHTML='<div class="no-hist" id="noHist">No calculations yet</div>';
+    return;
+  }
+  h.innerHTML=history.map(r=>'<div class="hrow"><span class="exp">'+r.expr+'</span><span class="res">'+r.res+'</span></div>').join('');
+}
+
+document.addEventListener('keydown',function(e){
+  if(e.key>='0'&&e.key<='9')inp(e.key);
+  else if(e.key==='.')dot();
+  else if(e.key==='+'||e.key==='-'||e.key==='*'||e.key==='/')setOp(e.key);
+  else if(e.key==='Enter'||e.key==='=')calc();
+  else if(e.key==='Backspace'){if(!fresh&&cur.length>1){cur=cur.slice(0,-1);if(cur==='-')cur='0';upd()}else ac()}
+  else if(e.key==='Escape')ac();
+  else if(e.key==='%')percent();
+});
+</script>
+</body>
+  </html>
